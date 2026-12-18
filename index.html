@@ -16,6 +16,8 @@
   p { color: #9aa3b5; line-height: 1.45; }
   #friend { display: none; }
   .ok { color: #5cd98c; }
+  #qr { background: #fff; border-radius: 18px; padding: 14px; display: inline-block; margin-top: 8px; }
+  #qr svg { width: 220px; height: 220px; display: block; }
 </style>
 </head>
 <body>
@@ -27,7 +29,8 @@
   </div>
   <div id="friend">
     <h2 id="title">Login completato ✓</h2>
-    <p id="msg">Ultimo passaggio: <b>rimanda questo link</b> a chi te l'ha inviato, subito (vale pochi minuti).</p>
+    <p id="msg">Ultimo passaggio, subito (vale pochi minuti): <b>fai inquadrare questo QR</b> con la fotocamera di chi te l'ha chiesto, oppure rimandagli il link.</p>
+    <div id="qr"></div>
     <button class="btn" id="share">Rimanda il link</button>
     <button class="btn alt" id="copy">Copia link</button>
     <p id="copied" class="ok"></p>
@@ -35,6 +38,7 @@
     <a class="btn alt" id="open2" href="resbet://callback">Apri Resbet</a>
   </div>
 </main>
+<script src="qrcode.js"></script>
 <script>
   // Hands the bank's response (code, state or error) to the app. Nothing is stored or sent anywhere else.
   var q = window.location.search;
@@ -48,6 +52,10 @@
     document.getElementById("msg").textContent = "L'accesso è stato annullato o non è riuscito. Rimanda comunque il link a chi te l'ha inviato.";
   }
   // If Resbet is not installed (e.g. a friend's phone) the page stays visible: show how to send the link back.
+  try {
+    var code = qrcode(0, "M"); code.addData(back); code.make();
+    document.getElementById("qr").innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch (e) { document.getElementById("qr").style.display = "none"; }
   setTimeout(function () {
     if (document.visibilityState === "visible") {
       document.getElementById("owner").style.display = "none";
