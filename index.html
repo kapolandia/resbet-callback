@@ -31,6 +31,8 @@
     <button class="btn" id="share">Rimanda il link</button>
     <button class="btn alt" id="copy">Copia link</button>
     <p id="copied" class="ok"></p>
+    <p style="margin-top:28px">Sei tu che hai inviato il link e hai Resbet su questo telefono?</p>
+    <a class="btn alt" id="open2" href="resbet://callback">Apri Resbet</a>
   </div>
 </main>
 <script>
@@ -39,6 +41,7 @@
   var target = "resbet://callback" + q;
   var back = window.location.href;
   document.getElementById("open").href = target;
+  document.getElementById("open2").href = target;
   var failed = /[?&]error=/.test(q);
   if (failed) {
     document.getElementById("title").textContent = "Login non completato";
