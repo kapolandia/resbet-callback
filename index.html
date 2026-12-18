@@ -10,22 +10,57 @@
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d14; color: #fff;
          font: 16px -apple-system, system-ui, sans-serif; text-align: center; }
   main { padding: 24px; max-width: 420px; }
-  a { display: inline-block; margin-top: 18px; padding: 14px 22px; border-radius: 14px; background: #6c8cff;
-      color: #fff; text-decoration: none; font-weight: 600; }
-  p { color: #9aa3b5; }
+  .btn { display: block; width: 100%; box-sizing: border-box; margin-top: 14px; padding: 15px 22px; border: 0; border-radius: 14px;
+         background: #6c8cff; color: #fff; text-decoration: none; font: 600 16px -apple-system, system-ui, sans-serif; }
+  .btn.alt { background: #22263a; }
+  p { color: #9aa3b5; line-height: 1.45; }
+  #friend { display: none; }
+  .ok { color: #5cd98c; }
 </style>
 </head>
 <body>
 <main>
-  <h2>Ritorno a Resbet…</h2>
-  <p>Se l'app non si apre da sola, tocca il pulsante.</p>
-  <a id="open" href="resbet://callback">Apri Resbet</a>
+  <div id="owner">
+    <h2>Ritorno a Resbet…</h2>
+    <p>Se l'app non si apre da sola, tocca il pulsante.</p>
+    <a class="btn" id="open" href="resbet://callback">Apri Resbet</a>
+  </div>
+  <div id="friend">
+    <h2 id="title">Login completato ✓</h2>
+    <p id="msg">Ultimo passaggio: <b>rimanda questo link</b> a chi te l'ha inviato, subito (vale pochi minuti).</p>
+    <button class="btn" id="share">Rimanda il link</button>
+    <button class="btn alt" id="copy">Copia link</button>
+    <p id="copied" class="ok"></p>
+  </div>
 </main>
 <script>
   // Hands the bank's response (code, state or error) to the app. Nothing is stored or sent anywhere else.
-  var target = "resbet://callback" + window.location.search;
+  var q = window.location.search;
+  var target = "resbet://callback" + q;
+  var back = window.location.href;
   document.getElementById("open").href = target;
-  window.location.replace(target);
+  var failed = /[?&]error=/.test(q);
+  if (failed) {
+    document.getElementById("title").textContent = "Login non completato";
+    document.getElementById("msg").textContent = "L'accesso è stato annullato o non è riuscito. Rimanda comunque il link a chi te l'ha inviato.";
+  }
+  // If Resbet is not installed (e.g. a friend's phone) the page stays visible: show how to send the link back.
+  setTimeout(function () {
+    if (document.visibilityState === "visible") {
+      document.getElementById("owner").style.display = "none";
+      document.getElementById("friend").style.display = "block";
+    }
+  }, 1500);
+  document.getElementById("share").onclick = function () {
+    if (navigator.share) { navigator.share({ title: "Resbet", url: back }).catch(function () {}); }
+    else { document.getElementById("copy").click(); }
+  };
+  document.getElementById("copy").onclick = function () {
+    navigator.clipboard.writeText(back).then(function () {
+      document.getElementById("copied").textContent = "Link copiato: incollalo nella chat.";
+    });
+  };
+  if (q) window.location.replace(target);
 </script>
 </body>
 </html>
